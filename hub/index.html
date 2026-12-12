@@ -7,53 +7,139 @@
 <title>Home</title>
 <style>
 [hidden]{display:none!important}
-:root{--bg:#0e0f13;--card:#181a21;--line:#262932;--tx:#eceef3;--mu:#8b90a0;--ok:#c6f432;--bad:#ff6b6b}
+:root{--bg:#0e0f13;--card:#181a21;--line:#262932;--tx:#eceef3;--mu:#8b90a0;--ok:#c6f432;--bad:#ff6b6b;--bl:#6ea8ff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.35 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(20px + env(safe-area-inset-bottom))}
 header{padding:14px 12px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 h1{font-size:20px;margin:0}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);margin:0 0 8px}
 .mon{display:flex;align-items:center;gap:6px}
-.mon button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:9px;padding:6px 11px}
-.mon span{min-width:110px;text-align:center;font-weight:600;text-transform:capitalize}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}
-.col{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;color:inherit;text-decoration:none}
-.col h2{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
-.tot{font-size:22px;font-weight:700}
-.rev .tot{color:var(--ok)}.cost .tot{color:var(--bad)}
-.pie{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:12px;text-align:center;padding:8px}
-.go{margin-top:auto;font-weight:600;font-size:13px}
-.rev .go{color:var(--ok)}.cost .go{color:var(--bad)}
-.soon{color:var(--mu);font-size:12px}
-.bil{margin:4px 8px;padding:12px;border:1px dashed var(--line);border-radius:14px;color:var(--mu);text-align:center;font-size:13px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:9px;padding:6px 11px}
+.mon span{min-width:104px;text-align:center;font-weight:600;text-transform:capitalize}
+main{padding:0 8px;display:grid;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.eq{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:4px;align-items:center;text-align:center}
+.eq .op{font-size:20px;color:var(--mu)}
+.eq b{display:block;font-size:19px}
+.eq small{color:var(--mu);font-size:10px;text-transform:uppercase}
+.g{color:var(--ok)}.r{color:var(--bad)}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi .card b{display:block;font-size:19px;margin-top:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.donut{width:100%;max-width:150px;display:block;margin:0 auto 8px}
+.leg div{display:flex;justify-content:space-between;gap:6px;font-size:11px;padding:1px 0}
+.leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.leg span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nav a{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center;color:var(--tx);text-decoration:none;font-weight:600}
+.nav a.off{opacity:.45}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{color:var(--mu);font-weight:600;text-align:right;padding:4px 2px;font-size:10px;text-transform:uppercase}
+th:first-child,td:first-child{text-align:left}
+td{text-align:right;padding:5px 2px;border-top:1px solid var(--line)}
+.mu{color:var(--mu)}
+input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);margin:6px 0}
+#login{padding:40px 20px}
 </style>
 </head>
 <body>
-<header>
+<div id="login" hidden>
   <h1>Home</h1>
-  <div class="mon"><button id="prev">‹</button><span id="mese"></span><button id="next">›</button></div>
-</header>
-<div class="cols">
-  <div class="col rev">
-    <h2>Ricavi</h2>
-    <div class="tot">—</div>
-    <div class="pie">Torta per tipo di ricavo<br>in arrivo</div>
-    <div class="soon">Lavori, nuove fatture e bozze su Fatture in Cloud: in arrivo</div>
-  </div>
-  <a class="col cost" href="../fatture/">
-    <h2>Costi</h2>
-    <div class="tot">—</div>
-    <div class="pie">Torta per categoria di spesa<br>in arrivo</div>
-    <div class="go">Apri acquisti e matching ›</div>
-  </a>
+  <p class="mu">Inserisci il codice di accesso. Resta salvato solo su questo dispositivo.</p>
+  <input id="sec" type="password" placeholder="Codice di accesso" autocomplete="off">
+  <button id="go">Entra</button>
+  <p id="lerr" class="mu"></p>
 </div>
-<div class="bil">Bilancino (utile) · in arrivo</div>
+<div id="app" hidden>
+<header><h1>Home</h1><div class="mon"><button id="prev">‹</button><span id="mese"></span><button id="next">›</button></div></header>
+<main id="main"></main>
+</div>
 <script>
-let d=new Date();d.setDate(1);
+const API='https://qbcnaeorbgisgxftiozm.supabase.co/functions/v1/home-api';
 const $=s=>document.querySelector(s);
-function show(){$('#mese').textContent=d.toLocaleDateString('it-IT',{month:'long',year:'numeric'});localStorage.setItem('hub_mese',d.toISOString().slice(0,7))}
-$('#prev').onclick=()=>{d.setMonth(d.getMonth()-1);show()};
-$('#next').onclick=()=>{d.setMonth(d.getMonth()+1);show()};
-show();
+const eur=n=>Number(n).toLocaleString('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const COL=['#c6f432','#6ea8ff','#ffb74d','#c792ea','#4dd0e1','#ff8a80','#8b90a0'];
+const NS='http://www.w3.org/2000/svg';
+let mese=localStorage.getItem('hub_mese')||new Date().toISOString().slice(0,7);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function sv(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e}
+function mlabel(m){return new Date(m+'-01T12:00:00').toLocaleDateString('it-IT',{month:'long',year:'numeric'})}
+function mshort(m){return new Date(m+'-01T12:00:00').toLocaleDateString('it-IT',{month:'short'})}
+function shift(m,n){const d=new Date(m+'-01T12:00:00');d.setMonth(d.getMonth()+n);return d.toISOString().slice(0,7)}
+function showLogin(m){$('#app').hidden=true;$('#login').hidden=false;$('#lerr').textContent=m||''}
+async function load(){
+  localStorage.setItem('hub_mese',mese);
+  const r=await fetch(API+'?mese='+mese,{headers:{'x-sync-secret':localStorage.getItem('sec')||''}});
+  if(r.status===401){localStorage.removeItem('sec');showLogin('Codice non valido');return}
+  const d=await r.json();
+  $('#login').hidden=true;$('#app').hidden=false;render(d);
+}
+function donut(items){
+  const s=sv('svg',{viewBox:'0 0 36 36',class:'donut'});
+  const tot=items.reduce((a,i)=>a+i.valore,0);
+  s.append(sv('circle',{cx:18,cy:18,r:15.9155,fill:'none',stroke:'#262932','stroke-width':5}));
+  let off=0;
+  if(tot>0)items.forEach((it,k)=>{const p=it.valore/tot*100;
+    s.append(sv('circle',{cx:18,cy:18,r:15.9155,fill:'none',stroke:COL[k%COL.length],'stroke-width':5,'stroke-dasharray':p+' '+(100-p),'stroke-dashoffset':25-off}));off+=p});
+  return s;
+}
+function legend(items){
+  const l=el('div','leg');
+  if(!items.length)l.append(el('div','mu','Nessun dato nel mese'));
+  items.forEach((it,k)=>{const row=el('div');const a=el('span');const i=el('i');i.style.background=COL[k%COL.length];a.append(i,document.createTextNode(it.nome));row.append(a,el('span','',eur(it.valore)));l.append(row)});
+  return l;
+}
+function bars(serie){
+  const W=300,H=120,max=Math.max(1,...serie.flatMap(s=>[s.ricavi,s.costi]));
+  const s=sv('svg',{viewBox:`0 0 ${W} ${H+16}`,width:'100%'});
+  const bw=14,gap=(W-serie.length*bw*2)/(serie.length+1);
+  serie.forEach((p,k)=>{
+    const x=gap+k*(bw*2+gap);
+    const h1=p.ricavi/max*H,h2=p.costi/max*H;
+    s.append(sv('rect',{x,y:H-h1,width:bw-1,height:h1,fill:'#c6f432',rx:2}));
+    s.append(sv('rect',{x:x+bw,y:H-h2,width:bw-1,height:h2,fill:'#6ea8ff',rx:2}));
+    const t=sv('text',{x:x+bw,y:H+12,'text-anchor':'middle',fill:'#8b90a0','font-size':9});t.textContent=mshort(p.mese);s.append(t);
+  });
+  return s;
+}
+function card(title){const c=el('div','card');if(title)c.append(el('h2','',title));return c}
+function render(d){
+  $('#mese').textContent=mlabel(d.mese);
+  const m=$('#main');m.replaceChildren();
+  const eq=card();eq.classList.add('eq');
+  const cell=(v,l,c)=>{const x=el('div');const b=el('b',c,eur(v));x.append(b,el('small','',l));return x};
+  eq.append(cell(d.ricavi.da_fatturare_totale,'Ricavi in arrivo','g'),el('span','op','\u2212'),cell(d.senza_fattura.totale,'Acquisti in arrivo','r'),el('span','op','='),cell(d.utile_previsto,'Utile previsto',d.utile_previsto>=0?'g':'r'));
+  m.append(eq);
+  const k=el('div','kpi');
+  const kp=(l,v,c,sub)=>{const x=card(l);x.append(el('b',c,v));if(sub)x.append(el('span','mu',sub));k.append(x)};
+  const mar=d.ricavi.totale>0?Math.round(d.utile/d.ricavi.totale*100)+'% margine':'';
+  kp('Ricavi',eur(d.ricavi.totale),'g',eur(d.ricavi.fatturato)+' fatturati');
+  kp('Costi',eur(d.costi.totale),'r',d.costi.n_fatture+' fatture');
+  kp('Utile',eur(d.utile),d.utile>=0?'g':'r',mar);
+  m.append(k);
+  const nav=el('div','nav');
+  [['Calendario','../',1],['Acquisti e N26','../fatture/',1],['Lavori','#',0]].forEach(([t,h,on])=>{const a=el('a',on?'':'off',on?t:t+' (presto)');a.href=h;if(!on)a.onclick=e=>e.preventDefault();nav.append(a)});
+  m.append(nav);
+  const ch=card('Ultimi 6 mesi \u00b7 ricavi (verde) e costi (blu)');ch.append(bars(d.serie));m.append(ch);
+  const two=el('div','two');
+  const p1=card('Ricavi per tipo');p1.append(donut(d.ricavi.torta),legend(d.ricavi.torta));
+  const p2=card('Acquisti');p2.append(donut(d.costi.torta),legend(d.costi.torta));
+  two.append(p1,p2);m.append(two);
+  const bil=card('Bilancino');
+  const t=el('table');const hd=el('tr');['Mese','Ricavi','Costi','Utile'].forEach(x=>hd.append(el('th','',x)));t.append(hd);
+  d.serie.slice().reverse().forEach(p=>{const r=el('tr');r.append(el('td','',mshort(p.mese)),el('td','g',eur(p.ricavi)),el('td','r',eur(p.costi)),el('td',p.utile>=0?'g':'r',eur(p.utile)));t.append(r)});
+  bil.append(t);m.append(bil);
+  const pf=card('Pagamenti fatti, fattura non ancora arrivata \u00b7 '+eur(d.senza_fattura.totale)+' ('+d.senza_fattura.n+')');
+  const t2=el('table');
+  d.senza_fattura.elenco.slice(0,10).forEach(p=>{const r=el('tr');r.append(el('td','',(p.data||'').slice(5).split('-').reverse().join('/')+' \u00b7 '+(p.controparte||'')),el('td','',eur(p.importo)));t2.append(r)});
+  pf.append(t2);
+  const a=el('a','mu','Apri Acquisti e N26 \u203a');a.href='../fatture/';a.style.display='block';a.style.marginTop='8px';pf.append(a);
+  m.append(pf);
+}
+$('#prev').onclick=()=>{mese=shift(mese,-1);load()};
+$('#next').onclick=()=>{mese=shift(mese,1);load()};
+$('#go').onclick=()=>{localStorage.setItem('sec',$('#sec').value.trim());load()};
+if(localStorage.getItem('sec'))load().catch(()=>showLogin('Errore di caricamento'));else showLogin();
 </script>
 </body>
 </html>
