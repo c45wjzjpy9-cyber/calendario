@@ -46,6 +46,12 @@ td{text-align:right;padding:4px 2px;border-top:1px solid var(--line)}
 tfoot td{font-weight:700}
 .big{display:flex;justify-content:space-between;padding:8px 2px;border-top:1px solid var(--line);font-size:15px;font-weight:600}
 .mu{color:var(--mu)}
+.inv{padding:8px 0;border-top:1px solid var(--line)}
+.inv .t{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.inv .t b{white-space:nowrap}
+.inv .d{color:var(--mu);font-size:11px;margin-top:2px}
+.inv select{width:100%;margin-top:6px;font:inherit;font-size:14px;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
+.pc.tap{cursor:pointer}
 input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);margin:6px 0}
 #login{padding:40px 20px}
 </style>
@@ -129,7 +135,7 @@ function render(d){
   a.append(k);
   const ch=card('Mesi \u00b7 tocca un mese per le cifre','chart');ch.append(bars(d.serie));a.append(ch);
   const two=el('div','two');
-  const p1=card('Ricavi per tipo','pc'),r1=el('div','pr');r1.append(donut(d.ricavi.torta),legend(d.ricavi.torta));p1.append(r1);
+  const p1=card('Ricavi per tipo \u203a','pc tap'),r1=el('div','pr');r1.append(donut(d.ricavi.torta),legend(d.ricavi.torta));p1.append(r1);p1.onclick=openRicavi;
   const p2=card('Acquisti','pc'),r2=el('div','pr');r2.append(donut(d.costi.torta),legend(d.costi.torta));p2.append(r2);
   two.append(p1,p2);a.append(two);
   const f=el('a','chip',d.senza_fattura.n+' pagamenti fatti senza fattura \u00b7 '+eur(d.senza_fattura.totale)+' \u203a');f.href='../fatture/';a.append(f);
@@ -155,6 +161,27 @@ function openBil(){
   const tf=el('tfoot');const r=el('tr');r.append(el('td','','Totale'),el('td','g',eur(D.ricavi.totale)),el('td','r',eur(D.costi.totale)),el('td',D.utile>=0?'g':'r',eur(D.utile)));tf.append(r);t.append(tf);
   b.append(t);closeBtn(b);
   $('#sheet').hidden=false;
+}
+function openRicavi(){
+  const b=$('#sbody');b.replaceChildren();
+  const L=D.ricavi.elenco||[];
+  b.append(el('h2','','Fatture '+D.anno+' \u00b7 tipo di ricavo'));
+  if(!L.length)b.append(el('p','mu','Nessuna fattura in questo anno'));
+  L.forEach(it=>{
+    const r=el('div','inv');
+    const t=el('div','t');t.append(el('span','',it.cliente||'(senza cliente)'),el('b','g',eur(it.importo)));
+    r.append(t,el('div','d',[it.data,it.descrizione].filter(Boolean).join(' \u00b7 ')));
+    const s=document.createElement('select');
+    [['servizi','Ricavi per prestazioni di servizi'],['merci','Merci c/vendite']].forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;if(it.natura===v)o.selected=true;s.append(o)});
+    s.onchange=async()=>{
+      s.disabled=true;
+      const x=await fetch(API+'?action=natura',{method:'POST',headers:{'x-sync-secret':localStorage.getItem('sec')||'','content-type':'application/json'},body:JSON.stringify({id:it.id,natura:s.value})});
+      if(!x.ok){s.disabled=false;alert('Salvataggio non riuscito');return}
+      await load();openRicavi();
+    };
+    r.append(s);b.append(r);
+  });
+  closeBtn(b);$('#sheet').hidden=false;
 }
 $('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#sheet').hidden=true};
 $('#go').onclick=()=>{localStorage.setItem('sec',$('#sec').value.trim());load()};
