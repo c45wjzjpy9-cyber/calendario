@@ -84,6 +84,7 @@ input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;bor
   <input id="f_num" placeholder="Numero (facoltativo)" autocomplete="off">
   <input id="f_data" type="date">
   <input id="f_imp" inputmode="decimal" placeholder="Importo totale, es. 123,50" autocomplete="off">
+  <input id="f_iva" placeholder="IVA (facoltativa): importo o %, es. 22%" autocomplete="off">
   <p id="f_err" class="mu"></p>
   <div class="row"><button class="g" id="f_no" style="flex:1">Annulla</button><button id="f_ok" style="flex:1">Salva</button></div>
 </div></div>
@@ -92,6 +93,7 @@ input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;bor
   <input id="p_nome" placeholder="Fornitore o negozio" autocomplete="off">
   <input id="p_data" type="date">
   <input id="p_imp" inputmode="decimal" placeholder="Importo pagato, es. 45,90" autocomplete="off">
+  <input id="p_iva" placeholder="IVA (facoltativa): importo o %, es. 22%" autocomplete="off">
   <select id="p_cat"></select>
   <p id="p_err" class="mu"></p>
   <div class="row"><button class="g" id="p_no" style="flex:1">Annulla</button><button id="p_ok" style="flex:1">Salva</button></div>
@@ -229,6 +231,8 @@ function pair(t){
     if(fn.length===t.fatture.length){const n=fn.reduce((s,x)=>s+Number(x.importo_netto),0),g2=fn.reduce((s,x)=>s+Number(x.importo),0);
       l.append(el('div','mu','Netto '+eur(n)+' \u00b7 IVA '+eur(Math.round((g2-n)*100)/100)))}
     else l.append(el('div','mu','IVA non ancora letta'))}
+  else if(t.iva_manuale!=null){const tot=Math.abs(Number(t.importo));
+    l.append(el('div','mu','Netto '+eur(tot-t.iva_manuale)+' \u00b7 IVA '+eur(t.iva_manuale)))}
   if(t.causale)l.append(el('div','mu',t.causale.slice(0,50)));
   if(t.manuale)l.append(el('span','chip c-b','Manuale'));
   if(t.automatica)l.append(el('span','chip c-b','Auto'));
@@ -244,17 +248,17 @@ function pair(t){
   else if(!t.senza_fattura)rt.append(el('div','empty','Nessuna fattura'));
   row.append(l,rt);return row;
 }
-$('#add').onclick=()=>{['f_nome','f_num','f_imp'].forEach(i=>$('#'+i).value='');$('#f_data').value=new Date().toISOString().slice(0,10);$('#f_err').textContent='';$('#modal').hidden=false};
+$('#add').onclick=()=>{['f_nome','f_num','f_imp','f_iva'].forEach(i=>$('#'+i).value='');$('#f_data').value=new Date().toISOString().slice(0,10);$('#f_err').textContent='';$('#modal').hidden=false};
 $('#f_no').onclick=()=>{$('#modal').hidden=true};
 $('#f_ok').onclick=async()=>{
-  const body={op:'add_invoice',fornitore:$('#f_nome').value,numero:$('#f_num').value,data_doc:$('#f_data').value,importo:$('#f_imp').value};
+  const body={op:'add_invoice',fornitore:$('#f_nome').value,numero:$('#f_num').value,data_doc:$('#f_data').value,importo:$('#f_imp').value,iva:$('#f_iva').value};
   $('#f_ok').disabled=true;
   try{const r=await call('?action=edit',{method:'POST',body:JSON.stringify(body)});
     if(r.error){$('#f_err').textContent=r.error;return}
     $('#modal').hidden=true;await load()}finally{$('#f_ok').disabled=false}
 };
 $('#addp').onclick=()=>{
-  ['p_nome','p_imp'].forEach(i=>$('#'+i).value='');
+  ['p_nome','p_imp','p_iva'].forEach(i=>$('#'+i).value='');
   $('#p_data').value=new Date().toISOString().slice(0,10);$('#p_err').textContent='';
   const s=$('#p_cat');s.replaceChildren();
   const o0=document.createElement('option');o0.value='';o0.textContent='Categoria (facoltativa)';s.append(o0);
@@ -263,7 +267,7 @@ $('#addp').onclick=()=>{
 };
 $('#p_no').onclick=()=>{$('#pmodal').hidden=true};
 $('#p_ok').onclick=async()=>{
-  const body={op:'add_payment',controparte:$('#p_nome').value,data:$('#p_data').value,importo:$('#p_imp').value,categoria:$('#p_cat').value||null};
+  const body={op:'add_payment',controparte:$('#p_nome').value,data:$('#p_data').value,importo:$('#p_imp').value,iva:$('#p_iva').value,categoria:$('#p_cat').value||null};
   $('#p_ok').disabled=true;
   try{const r=await call('?action=edit',{method:'POST',body:JSON.stringify(body)});
     if(r.error){$('#p_err').textContent=r.error;return}
