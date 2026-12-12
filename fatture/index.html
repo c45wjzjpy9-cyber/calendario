@@ -186,6 +186,8 @@ function invCard(i,t){
   const c=el('div','card'+(g&&g.verde?' ok':'')+(sel&&sel.invoice_id===id&&sel.from_tx===inv.from_tx?' sel':''));
   c.append(el('div','name',clean(i.fornitore)||'(senza nome)'));
   const r=el('div','row');r.append(el('span','mu',dt(i.data_doc)+(num(i.fornitore)?' \u00b7 n. '+num(i.fornitore):(i.numero&&i.source==='manuale'?' \u00b7 n. '+i.numero:''))),el('span','amt',eur(i.importo)));c.append(r);
+  if(i.importo_netto!=null){const iv=Math.round((Number(i.importo)-Number(i.importo_netto))*100)/100;c.append(el('div','mu','Netto '+eur(i.importo_netto)+' \u00b7 IVA '+eur(iv)))}
+  else if(i.source==='registrata'||i.source==='da_registrare')c.append(el('div','mu','IVA non ancora letta'));
   if(i.source==='manuale')c.append(el('span','chip c-b','Manuale'));
   if(t){
     const ok=i.stato==='manuale';
@@ -223,6 +225,10 @@ function pair(t){
   const l=el('div','card'+(sel?' drop':'')+((g&&g.verde)||t.senza_fattura?' ok':''));
   l.append(el('div','name',t.controparte||'(senza nome)'));
   const r=el('div','row');r.append(el('span','mu',dt(t.booking_date)),el('span','amt',eur(t.importo)));l.append(r);
+  if(t.fatture.length){const fn=t.fatture.filter(x=>x.importo_netto!=null);
+    if(fn.length===t.fatture.length){const n=fn.reduce((s,x)=>s+Number(x.importo_netto),0),g2=fn.reduce((s,x)=>s+Number(x.importo),0);
+      l.append(el('div','mu','Netto '+eur(n)+' \u00b7 IVA '+eur(Math.round((g2-n)*100)/100)))}
+    else l.append(el('div','mu','IVA non ancora letta'))}
   if(t.causale)l.append(el('div','mu',t.causale.slice(0,50)));
   if(t.manuale)l.append(el('span','chip c-b','Manuale'));
   if(t.automatica)l.append(el('span','chip c-b','Auto'));
