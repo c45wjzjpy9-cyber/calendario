@@ -44,6 +44,7 @@ th{color:var(--mu);font-weight:600;text-align:right;padding:3px 2px;font-size:10
 th:first-child,td:first-child{text-align:left}
 td{text-align:right;padding:4px 2px;border-top:1px solid var(--line)}
 tfoot td{font-weight:700}
+.big{display:flex;justify-content:space-between;padding:8px 2px;border-top:1px solid var(--line);font-size:15px;font-weight:600}
 .mu{color:var(--mu)}
 input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);margin:6px 0}
 #login{padding:40px 20px}
@@ -70,6 +71,7 @@ let D=null;
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function sv(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e}
 function mshort(m){return new Date(m+'-01T12:00:00').toLocaleDateString('it-IT',{month:'short'})}
+function mlong(m){return new Date(m+'-01T12:00:00').toLocaleDateString('it-IT',{month:'long',year:'numeric'})}
 function showLogin(m){$('#app').hidden=true;$('#login').hidden=false;$('#lerr').textContent=m||''}
 async function load(){
   localStorage.setItem('hub_anno',anno);
@@ -103,6 +105,8 @@ function bars(serie){
     s.append(sv('rect',{x,y:H-h1,width:bw,height:h1,fill:'#c6f432',rx:1.5}));
     s.append(sv('rect',{x:x+bw,y:H-h2,width:bw,height:h2,fill:'#6ea8ff',rx:1.5}));
     const t=sv('text',{x:x+bw,y:H+11,'text-anchor':'middle',fill:'#8b90a0','font-size':8});t.textContent=mshort(p.mese).slice(0,3);s.append(t);
+    const hit=sv('rect',{x:k*slot,y:0,width:slot,height:H+14,fill:'transparent',style:'cursor:pointer'});
+    hit.addEventListener('click',()=>openMese(p));s.append(hit);
   });
   return s;
 }
@@ -123,7 +127,7 @@ function render(d){
   kp('Costi '+d.anno,d.costi.totale,'r',cosStim,d.costi.n_fatture+' fatture');
   kp('Utile '+d.anno,d.utile,d.utile>=0?'g':'r',utStim,mar);
   a.append(k);
-  const ch=card('Mesi \u00b7 ricavi verde, costi blu','chart');ch.append(bars(d.serie));a.append(ch);
+  const ch=card('Mesi \u00b7 tocca un mese per le cifre','chart');ch.append(bars(d.serie));a.append(ch);
   const two=el('div','two');
   const p1=card('Ricavi per tipo','pc'),r1=el('div','pr');r1.append(donut(d.ricavi.torta),legend(d.ricavi.torta));p1.append(r1);
   const p2=card('Acquisti','pc'),r2=el('div','pr');r2.append(donut(d.costi.torta),legend(d.costi.torta));p2.append(r2);
@@ -135,14 +139,21 @@ function render(d){
   const bb=el('button','','Bilancino');bb.onclick=openBil;nav.append(bb);
   a.append(nav);
 }
+function closeBtn(b){const c=el('button','','Chiudi');c.style.cssText='width:100%;margin-top:10px;padding:10px';c.onclick=()=>{$('#sheet').hidden=true};b.append(c)}
+function openMese(p){
+  const b=$('#sbody');b.replaceChildren();
+  b.append(el('h2','',mlong(p.mese)));
+  const row=(l,v,c)=>{const r=el('div','big');r.append(el('span','',l),el('span',c,eur(v)));b.append(r)};
+  row('Ricavi',p.ricavi,'g');row('Costi',p.costi,'r');row('Utile',p.utile,p.utile>=0?'g':'r');
+  closeBtn(b);$('#sheet').hidden=false;
+}
 function openBil(){
   const b=$('#sbody');b.replaceChildren();
   b.append(el('h2','','Bilancino '+D.anno));
   const t=el('table');const hd=el('tr');['Mese','Ricavi','Costi','Utile'].forEach(x=>hd.append(el('th','',x)));t.append(hd);
   D.serie.forEach(p=>{const r=el('tr');r.append(el('td','',mshort(p.mese)),el('td','g',eur(p.ricavi)),el('td','r',eur(p.costi)),el('td',p.utile>=0?'g':'r',eur(p.utile)));t.append(r)});
   const tf=el('tfoot');const r=el('tr');r.append(el('td','','Totale'),el('td','g',eur(D.ricavi.totale)),el('td','r',eur(D.costi.totale)),el('td',D.utile>=0?'g':'r',eur(D.utile)));tf.append(r);t.append(tf);
-  b.append(t);
-  const c=el('button','','Chiudi');c.style.cssText='width:100%;margin-top:10px;padding:10px';c.onclick=()=>{$('#sheet').hidden=true};b.append(c);
+  b.append(t);closeBtn(b);
   $('#sheet').hidden=false;
 }
 $('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#sheet').hidden=true};
