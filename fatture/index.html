@@ -57,6 +57,9 @@ input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;bor
 .modal h3{margin:0 0 6px;font-size:16px}
 .arch{opacity:.9}
 .hd{display:flex;gap:6px}
+.cl{margin-top:6px}
+.cl select{width:100%;font:inherit;font-size:12px;padding:6px;border-radius:8px;border:1px solid var(--line);background:#22252e;color:var(--tx)}
+.cl .sg{width:100%;margin-bottom:4px;padding:5px 6px;font-size:11px;text-align:left;background:#1c2a44;color:var(--sel);border:1px solid var(--sel)}
 </style>
 </head>
 <body>
@@ -178,11 +181,30 @@ function invCard(i,t){
     if(!(g&&g.verde))c.append(el('span','chip '+(ok?'c-ok':(i.score>=100?'c-ok':'c-w')),ok?'Confermata':(i.score>=100?'Nome e importo':'Solo importo')));
     if(g&&(g.n_pagamenti>1||g.n_fatture>1))c.append(el('span','chip c-b',g.n_pagamenti+' pagam. / '+g.n_fatture+' fatt.'));
     const a=el('div','act');
-    if(!ok){const y=el('button','','\u2713');y.onclick=e=>{e.stopPropagation();edit({op:'confirm',invoice_id:id,transaction_id:t.id})};a.append(y)}
+    if(!ok){const y=el('button','',' \u2713');y.onclick=e=>{e.stopPropagation();edit({op:'confirm',invoice_id:id,transaction_id:t.id})};a.append(y)}
     const x=el('button','g','Scollega');x.onclick=e=>{e.stopPropagation();edit({op:'unlink',invoice_id:id,transaction_id:t.id})};a.append(x);c.append(a);
   }
   c.onclick=()=>pick(inv);
   return c;
+}
+function catLabel(c){return c.pct===0?'Non fa parte dei costi':c.nome+' \u00b7 '+c.pct+'%'}
+function clsUI(t){
+  const w=el('div','cl');
+  w.onclick=e=>e.stopPropagation();
+  if(!t.categoria&&t.suggerita){
+    const s=t.suggerita;
+    const b=el('button','sg','\u2713 Suggerito: '+(s.pct===0?'non \u00e8 un costo':s.categoria+' \u00b7 '+s.pct+'%'));
+    b.onclick=e=>{e.stopPropagation();edit({op:'classify',transaction_id:t.id,categoria:s.categoria})};
+    w.append(b);
+  }
+  const s=document.createElement('select');
+  const o0=document.createElement('option');o0.value='';o0.textContent=t.categoria?'\u2014 Togli classificazione \u2014':'Da classificare\u2026';s.append(o0);
+  (data.categorie||[]).forEach(c=>{const o=document.createElement('option');o.value=c.nome;o.textContent=catLabel(c);if(t.categoria===c.nome)o.selected=true;s.append(o)});
+  if(!t.categoria)s.value='';
+  s.onclick=e=>e.stopPropagation();
+  s.onchange=()=>edit({op:'classify',transaction_id:t.id,categoria:s.value||null});
+  w.append(s);
+  return w;
 }
 function pair(t){
   const row=el('div','pair');
@@ -194,6 +216,7 @@ function pair(t){
   if(g&&Math.abs(g.diff)>=0.01)l.append(el('span','chip c-w','Differenza gruppo '+eur(g.diff)));
   if(!t.fatture.length){const b=el('button','g',t.senza_fattura?'Togli "senza fattura"':'Senza fattura');b.style.marginTop='6px';
     b.onclick=e=>{e.stopPropagation();edit({op:'noinvoice',transaction_id:t.id,on:!t.senza_fattura})};l.append(b)}
+  l.append(clsUI(t));
   l.onclick=()=>{if(sel)edit({op:'assign',invoice_id:sel.invoice_id,transaction_id:t.id,from_transaction_id:(sel.from_tx&&mode==='move')?sel.from_tx:null})};
   const rt=el('div');
   if(t.fatture.length)t.fatture.forEach(i=>rt.append(invCard(i,t)));
