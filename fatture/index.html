@@ -29,13 +29,12 @@ main{padding:8px 8px 120px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0;align-items:stretch}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:4px;overflow:hidden;position:relative;transition:background .25s,border-color .25s}
 .card.ok{background:linear-gradient(135deg,#1d3010,var(--okbg));border-color:#4d7a1a}
-.card.ok::after{content:'\2713';position:absolute;top:6px;right:8px;color:var(--ok);font-weight:800}
+.card.ok::after{content:'\1F60A';position:absolute;top:5px;right:7px;font-size:15px}
 .card.ok .amt{color:var(--ok)}
 .card.sel{border-color:var(--sel);box-shadow:0 0 0 2px var(--sel)}
 .card.drop{border-style:dashed;border-color:var(--sel)}
 .empty{border:1px dashed var(--line);border-radius:12px;padding:8px;color:var(--mu);display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px}
-.nf{border-color:#4d7a1a;color:var(--ok);background:var(--okbg)}
-.name{font-weight:600;word-break:break-word;padding-right:14px}
+.name{font-weight:600;word-break:break-word;padding-right:20px}
 .amt{font-weight:700;white-space:nowrap}
 .chip{display:inline-block;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:700;margin-top:4px;margin-right:3px}
 .c-ok{background:#25331a;color:var(--ok)}.c-w{background:#3a2d12;color:var(--warn)}.c-no{background:#3a1c1c;color:var(--bad)}.c-b{background:#1c2a44;color:var(--sel)}
@@ -116,7 +115,7 @@ function render(){
     if(g<=14)m.append(el('div','banner',g>0?`Il consenso N26 scade tra ${g} giorni: va riautorizzato.`:'Il consenso N26 \u00e8 scaduto: va riautorizzato.'))}
   const P=data.pagamenti,ab=P.filter(t=>(t.gruppo&&t.gruppo.verde)||t.senza_fattura).length;
   const k=el('div','kpi');
-  [[P.length,'Pagamenti'],[ab,'Verdi (a posto)'],[eur(data.totale_non_abbinate),data.non_abbinate.length+' fatture non abbinate']].forEach(([n,l])=>{const d=el('div');d.append(el('b','',n),el('span','mu',l));k.append(d)});
+  [[P.length,'Pagamenti'],[ab,'A posto'],[eur(data.totale_non_abbinate),data.non_abbinate.length+' fatture non abbinate']].forEach(([n,l])=>{const d=el('div');d.append(el('b','',n),el('span','mu',l));k.append(d)});
   m.append(k);
   const h=el('div','cols');h.append(el('div','','Pagamenti'),el('div','','Fatture'));m.append(h);
   P.forEach(t=>m.append(pair(t)));
@@ -155,7 +154,7 @@ function pair(t){
   l.onclick=()=>{if(sel)edit({op:'assign',invoice_id:sel.invoice_id,transaction_id:t.id,from_transaction_id:(sel.from_tx&&mode==='move')?sel.from_tx:null})};
   const rt=el('div');
   if(t.fatture.length)t.fatture.forEach(i=>rt.append(invCard(i,t)));
-  else rt.append(el('div','empty'+(t.senza_fattura?' nf':''),t.senza_fattura?'Confermato senza fattura':'Nessuna fattura'));
+  else if(!t.senza_fattura)rt.append(el('div','empty','Nessuna fattura'));
   row.append(l,rt);return row;
 }
 $('#ref').onclick=async()=>{const b=$('#ref');b.disabled=true;b.textContent='...';
