@@ -124,14 +124,13 @@ function render(d){
   pb.onclick=()=>{anno=String(+anno-1);load()};nb.onclick=()=>{anno=String(+anno+1);load()};
   y.append(pb,el('span','',d.anno),nb);h.append(y);a.append(h);
   const ricStim=d.ricavi.totale+d.ricavi.da_fatturare_totale;
-  const cosStim=d.costi.totale+(d.senza_fattura.non_classificati_totale||0);
+  const cosStim=d.costi.stima!=null?d.costi.stima:d.costi.totale;
   const utStim=ricStim-cosStim;
-  const dc=d.costi.da_classificare||{n:0,totale:0};
   const k=el('div','kpi');
   const kp=(l,v,c,stim,sub)=>{const x=card(l);const b=el('b',c,eur(v));b.append(document.createTextNode(' '),el('span','st','stim. '+eur(stim)));x.append(b,el('span','sub',sub||'\u00a0'));k.append(x)};
   const mar=d.ricavi.totale>0?Math.round(d.utile/d.ricavi.totale*100)+'% margine':'';
   kp('Ricavi '+d.anno,d.ricavi.totale,'g',ricStim,eur(d.ricavi.fatturato)+' fatturati');
-  kp('Costi '+d.anno,d.costi.totale,'r',cosStim,dc.n?dc.n+' da classificare':d.costi.n_pagamenti+' pagamenti');
+  kp('Costi '+d.anno,d.costi.totale,'r',cosStim,d.costi.n_pagamenti+' abbinati su '+(d.costi.n_tutti!=null?d.costi.n_tutti:d.costi.n_pagamenti));
   kp('Utile '+d.anno,d.utile,d.utile>=0?'g':'r',utStim,mar);
   a.append(k);
   const ch=card('Mesi \u00b7 tocca un mese per le cifre','chart');ch.append(bars(d.serie));a.append(ch);
