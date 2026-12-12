@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e0f13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fatture">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Fatture e N26</title>
+<style>
+:root{--bg:#0e0f13;--card:#181a21;--line:#262932;--tx:#eceef3;--mu:#8b90a0;--ok:#c6f432;--warn:#ffb74d;--bad:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{position:sticky;top:0;background:var(--bg);padding:14px 16px 8px;border-bottom:1px solid var(--line);z-index:5}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--mu);font-size:12px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+button{font:inherit;border:0;border-radius:10px;padding:9px 14px;background:var(--ok);color:#111;font-weight:600}
+button.g{background:var(--card);color:var(--tx);border:1px solid var(--line)}
+button:disabled{opacity:.5}
+.tabs{display:flex;gap:6px;margin-top:10px}
+.tabs button{flex:1;background:var(--card);color:var(--mu);border:1px solid var(--line)}
+.tabs button.on{color:#111;background:var(--ok)}
+main{padding:10px 12px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}
+.amt{font-weight:700;white-space:nowrap}
+.neg{color:var(--tx)}.pos{color:var(--ok)}
+.mu{color:var(--mu);font-size:12px}
+.chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600;margin-top:6px}
+.c-ok{background:#25331a;color:var(--ok)}.c-w{background:#3a2d12;color:var(--warn)}.c-no{background:#3a1c1c;color:var(--bad)}
+.act{display:flex;gap:8px;margin-top:8px}.act button{flex:1;padding:7px}
+.banner{background:#3a2d12;color:var(--warn);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:20px}
+input{width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);margin:10px 0}
+#login{padding:40px 20px}
+</style>
+</head>
+<body>
+<div id="login" hidden>
+  <h1>Fatture e N26</h1>
+  <p class="mu">Inserisci il codice di accesso (SYNC_SECRET). Resta salvato solo su questo dispositivo.</p>
+  <input id="sec" type="password" placeholder="Codice di accesso" autocomplete="off">
+  <button id="go">Entra</button>
+  <p id="lerr" class="mu"></p>
+</div>
+<div id="app" hidden>
+<header>
+  <div class="row"><div><h1>Fatture e N26</h1><div class="sub" id="sub"></div></div><button id="ref">Aggiorna</button></div>
+  <div class="tabs"><button data-t="mov" class="on">Movimenti</button><button data-t="fat">Fatture senza pagamento</button></div>
+</header>
+<main id="main"></main>
+</div>
+<script>
+const API='https://qbcnaeorbgisgxftiozm.supabase.co/functions/v1/fatture-api';
+const $=s=>document.querySelector(s);
+let data=null,tab='mov';
+const eur=n=>Number(n).toLocaleString('it-IT',{style:'currency',currency:'EUR'});
+const dt=s=>s?new Date(s).toLocaleDateString('it-IT',{day:'2-digit',month:'short',year:'numeric'}):'';
+const clean=s=>(s||'').replace(/^\s*Fattura\s+.*?\s+da\s+/i,'');
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+async function call(q='',opt={}){
+  const r=await fetch(API+q,{...opt,headers:{'x-sync-secret':localStorage.getItem('sec')||'','content-type':'application/json'}});
+  if(r.status===401){localStorage.removeItem('sec');showLogin('Codice non valido');throw new Error('401')}
+  return r.json();
+}
+function showLogin(m){$('#app').hidden=true;$('#login').hidden=false;$('#lerr').textContent=m||''}
+async function load(){
+  $('#sub').textContent='Caricamento...';
+  data=await call();
+  $('#login').hidden=true;$('#app').hidden=false;render();
+}
+function render(){
+  const m=$('#main');m.replaceChildren();
+  const last=data.stato?.n26_last_sync?.at;
+  $('#sub').textContent='N26 dal '+dt(data.inizio_n26)+(last?' · letto '+new Date(last).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'');
+  if(data.consenso_fino_al){const g=Math.ceil((new Date(data.consenso_fino_al)-Date.now())/864e5);
+    if(g<=14){m.append(el('div','banner',g>0?`Il consenso N26 scade tra ${g} giorni: va riautorizzato.`:'Il consenso N26 è scaduto: va riautorizzato.'))}}
+  const out=data.movimenti.filter(t=>t.importo<0);
+  const ab=out.filter(t=>t.match).length;
+  const k=el('div','kpi');
+  [[out.length,'Uscite'],[ab,'Con fattura'],[data.fatture_senza_pagamento.length,'Fatture senza pagamento']].forEach(([n,l])=>{const d=el('div');d.append(el('b','',n),el('span','mu',l));k.append(d)});
+  m.append(k);
+  if(tab==='mov')data.movimenti.forEach(t=>m.append(movCard(t)));
+  else data.fatture_senza_pagamento.forEach(i=>m.append(invCard(i)));
+}
+function movCard(t){
+  const c=el('div','card');const r=el('div','row');
+  const l=el('div');l.append(el('div','',t.controparte||'(senza nome)'),el('div','mu',dt(t.booking_date)+(t.causale?' · '+t.causale.slice(0,60):'')));
+  r.append(l,el('div','amt '+(t.importo<0?'neg':'pos'),eur(t.importo)));c.append(r);
+  if(t.importo<0){
+    if(t.match){
+      const ok=t.match.stato==='manuale'||t.match.score>=100;
+      c.append(el('span','chip '+(ok?'c-ok':'c-w'),(t.match.stato==='manuale'?'Confermata':ok?'Fattura trovata':'Da verificare')+': '+clean(t.match.fornitore)+' · '+dt(t.match.data_doc)));
+      if(t.match.stato==='auto'){
+        const a=el('div','act');const y=el('button','','Conferma'),n=el('button','g','Non è questa');
+        y.onclick=()=>decide(t,'manuale');n.onclick=()=>decide(t,'rifiutato');a.append(y,n);c.append(a)}
+    }else c.append(el('span','chip c-no','Nessuna fattura trovata'));
+  }
+  return c;
+}
+function invCard(i){
+  const c=el('div','card');const r=el('div','row');
+  const l=el('div');l.append(el('div','',clean(i.fornitore)||'(senza nome)'),el('div','mu',dt(i.data_doc)+' · '+(i.source==='da_registrare'?'Da registrare':'Registrata')));
+  r.append(l,el('div','amt',eur(i.importo)));c.append(r);return c;
+}
+async function decide(t,decision){
+  await call('?action=decide',{method:'POST',body:JSON.stringify({invoice_id:t.match.invoice_id,transaction_id:t.id,decision})});
+  await load();
+}
+$('#ref').onclick=async()=>{const b=$('#ref');b.disabled=true;b.textContent='...';
+  try{await call('?action=sync');await load()}finally{b.disabled=false;b.textContent='Aggiorna'}};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));render()});
+$('#go').onclick=async()=>{localStorage.setItem('sec',$('#sec').value.trim());try{await load()}catch(e){}};
+if(localStorage.getItem('sec'))load().catch(()=>{});else showLogin();
+</script>
+</body>
+</html>
