@@ -9,39 +9,45 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>Fatture e N26</title>
 <style>
-:root{--bg:#0e0f13;--card:#181a21;--line:#262932;--tx:#eceef3;--mu:#8b90a0;--ok:#c6f432;--warn:#ffb74d;--bad:#ff6b6b}
+:root{--bg:#0e0f13;--card:#181a21;--line:#262932;--tx:#eceef3;--mu:#8b90a0;--ok:#c6f432;--warn:#ffb74d;--bad:#ff6b6b;--sel:#6ea8ff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-header{position:sticky;top:0;background:var(--bg);padding:14px 16px 8px;border-bottom:1px solid var(--line);z-index:5}
-h1{font-size:20px;margin:0 0 4px}
-.sub{color:var(--mu);font-size:12px}
+body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.35 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{position:sticky;top:0;background:var(--bg);padding:12px 12px 8px;border-bottom:1px solid var(--line);z-index:5}
+h1{font-size:18px;margin:0 0 2px}
+.sub{color:var(--mu);font-size:11px}
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
-button{font:inherit;border:0;border-radius:10px;padding:9px 14px;background:var(--ok);color:#111;font-weight:600}
-button.g{background:var(--card);color:var(--tx);border:1px solid var(--line)}
+button{font:inherit;border:0;border-radius:9px;padding:7px 10px;background:var(--ok);color:#111;font-weight:600}
+button.g{background:#22252e;color:var(--tx);border:1px solid var(--line)}
 button:disabled{opacity:.5}
-.tabs{display:flex;gap:6px;margin-top:10px}
-.tabs button{flex:1;background:var(--card);color:var(--mu);border:1px solid var(--line)}
-.tabs button.on{color:#111;background:var(--ok)}
-main{padding:10px 12px 60px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}
+main{padding:8px 8px 80px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 8px}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+.kpi b{display:block;font-size:16px}
+.mu{color:var(--mu);font-size:11px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:6px;position:sticky;top:62px;background:var(--bg);padding:4px 0;z-index:4;font-weight:700;font-size:11px;color:var(--mu);text-transform:uppercase}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0;align-items:stretch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:4px;overflow:hidden}
+.card.sel{border-color:var(--sel);box-shadow:0 0 0 2px var(--sel)}
+.card.drop{border-style:dashed;border-color:var(--sel)}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:8px;color:var(--mu);display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px}
+.nf{border-color:#3d4a20;color:var(--ok)}
+.name{font-weight:600;word-break:break-word}
 .amt{font-weight:700;white-space:nowrap}
-.neg{color:var(--tx)}.pos{color:var(--ok)}
-.mu{color:var(--mu);font-size:12px}
-.chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600;margin-top:6px}
+.chip{display:inline-block;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:700;margin-top:4px}
 .c-ok{background:#25331a;color:var(--ok)}.c-w{background:#3a2d12;color:var(--warn)}.c-no{background:#3a1c1c;color:var(--bad)}
-.act{display:flex;gap:8px;margin-top:8px}.act button{flex:1;padding:7px}
-.banner{background:#3a2d12;color:var(--warn);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13px}
-.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
-.kpi div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
-.kpi b{display:block;font-size:20px}
-input{width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);margin:10px 0}
+.act{display:flex;gap:4px;margin-top:6px}.act button{flex:1;padding:5px 4px;font-size:12px}
+.banner{background:#3a2d12;color:var(--warn);border-radius:12px;padding:10px;margin:6px 0}
+.bar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));background:#1c2a44;border:1px solid var(--sel);border-radius:14px;padding:10px;z-index:9}
+h2{font-size:15px;margin:16px 4px 6px}
+.free{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);margin:10px 0}
 #login{padding:40px 20px}
 </style>
 </head>
 <body>
 <div id="login" hidden>
   <h1>Fatture e N26</h1>
-  <p class="mu">Inserisci il codice di accesso (SYNC_SECRET). Resta salvato solo su questo dispositivo.</p>
+  <p class="mu">Inserisci il codice di accesso. Resta salvato solo su questo dispositivo.</p>
   <input id="sec" type="password" placeholder="Codice di accesso" autocomplete="off">
   <button id="go">Entra</button>
   <p id="lerr" class="mu"></p>
@@ -49,17 +55,18 @@ input{width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid v
 <div id="app" hidden>
 <header>
   <div class="row"><div><h1>Fatture e N26</h1><div class="sub" id="sub"></div></div><button id="ref">Aggiorna</button></div>
-  <div class="tabs"><button data-t="mov" class="on">Movimenti</button><button data-t="fat">Fatture senza pagamento</button></div>
 </header>
 <main id="main"></main>
+<div class="bar" id="bar" hidden><div class="row"><div id="bartx"></div><button class="g" id="barx">Annulla</button></div></div>
 </div>
 <script>
 const API='https://qbcnaeorbgisgxftiozm.supabase.co/functions/v1/fatture-api';
 const $=s=>document.querySelector(s);
-let data=null,tab='mov';
+let data=null,sel=null;
 const eur=n=>Number(n).toLocaleString('it-IT',{style:'currency',currency:'EUR'});
-const dt=s=>s?new Date(s).toLocaleDateString('it-IT',{day:'2-digit',month:'short',year:'numeric'}):'';
+const dt=s=>s?new Date(s).toLocaleDateString('it-IT',{day:'2-digit',month:'short'}):'';
 const clean=s=>(s||'').replace(/^\s*Fattura\s+.*?\s+da\s+/i,'');
+const num=s=>{const m=(s||'').match(/^\s*Fattura\s+(.*?)\s+da\s+/i);return m?m[1]:''};
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 async function call(q='',opt={}){
   const r=await fetch(API+q,{...opt,headers:{'x-sync-secret':localStorage.getItem('sec')||'','content-type':'application/json'}});
@@ -72,47 +79,59 @@ async function load(){
   data=await call();
   $('#login').hidden=true;$('#app').hidden=false;render();
 }
+async function edit(body){await call('?action=edit',{method:'POST',body:JSON.stringify(body)});sel=null;await load()}
+function pick(inv){sel=sel&&sel.invoice_id===inv.invoice_id?null:inv;render()}
 function render(){
   const m=$('#main');m.replaceChildren();
   const last=data.stato?.n26_last_sync?.at;
-  $('#sub').textContent='N26 dal '+dt(data.inizio_n26)+(last?' · letto '+new Date(last).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'');
+  $('#sub').textContent='N26 dal '+new Date(data.inizio_n26).toLocaleDateString('it-IT')+(last?' \u00b7 letto '+new Date(last).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'');
   if(data.consenso_fino_al){const g=Math.ceil((new Date(data.consenso_fino_al)-Date.now())/864e5);
-    if(g<=14){m.append(el('div','banner',g>0?`Il consenso N26 scade tra ${g} giorni: va riautorizzato.`:'Il consenso N26 è scaduto: va riautorizzato.'))}}
-  const out=data.movimenti.filter(t=>t.importo<0);
-  const ab=out.filter(t=>t.match).length;
+    if(g<=14)m.append(el('div','banner',g>0?`Il consenso N26 scade tra ${g} giorni: va riautorizzato.`:'Il consenso N26 \u00e8 scaduto: va riautorizzato.'))}
+  const P=data.pagamenti,ab=P.filter(t=>t.fatture.length||t.senza_fattura).length;
   const k=el('div','kpi');
-  [[out.length,'Uscite'],[ab,'Con fattura'],[data.fatture_senza_pagamento.length,'Fatture senza pagamento']].forEach(([n,l])=>{const d=el('div');d.append(el('b','',n),el('span','mu',l));k.append(d)});
+  [[P.length,'Pagamenti'],[ab,'Abbinati'],[eur(data.totale_non_abbinate),data.non_abbinate.length+' fatture non abbinate']].forEach(([n,l])=>{const d=el('div');d.append(el('b','',n),el('span','mu',l));k.append(d)});
   m.append(k);
-  if(tab==='mov')data.movimenti.forEach(t=>m.append(movCard(t)));
-  else data.fatture_senza_pagamento.forEach(i=>m.append(invCard(i)));
+  const h=el('div','cols');h.append(el('div','','Pagamenti'),el('div','','Fatture'));m.append(h);
+  P.forEach(t=>m.append(pair(t)));
+  m.append(el('h2','','Fatture non abbinate \u00b7 '+eur(data.totale_non_abbinate)));
+  const f=el('div','free');data.non_abbinate.forEach(i=>f.append(invCard(i,null)));m.append(f);
+  const bar=$('#bar');bar.hidden=!sel;
+  if(sel)$('#bartx').textContent='Tocca il pagamento per '+clean(sel.fornitore)+' ('+eur(sel.importo)+')';
 }
-function movCard(t){
-  const c=el('div','card');const r=el('div','row');
-  const l=el('div');l.append(el('div','',t.controparte||'(senza nome)'),el('div','mu',dt(t.booking_date)+(t.causale?' · '+t.causale.slice(0,60):'')));
-  r.append(l,el('div','amt '+(t.importo<0?'neg':'pos'),eur(t.importo)));c.append(r);
-  if(t.importo<0){
-    if(t.match){
-      const ok=t.match.stato==='manuale'||t.match.score>=100;
-      c.append(el('span','chip '+(ok?'c-ok':'c-w'),(t.match.stato==='manuale'?'Confermata':ok?'Fattura trovata':'Da verificare')+': '+clean(t.match.fornitore)+' · '+dt(t.match.data_doc)));
-      if(t.match.stato==='auto'){
-        const a=el('div','act');const y=el('button','','Conferma'),n=el('button','g','Non è questa');
-        y.onclick=()=>decide(t,'manuale');n.onclick=()=>decide(t,'rifiutato');a.append(y,n);c.append(a)}
-    }else c.append(el('span','chip c-no','Nessuna fattura trovata'));
+function invCard(i,t){
+  const c=el('div','card'+(sel&&sel.invoice_id===(i.invoice_id||i.id)?' sel':''));
+  const inv={...i,invoice_id:i.invoice_id||i.id};
+  c.append(el('div','name',clean(i.fornitore)||'(senza nome)'));
+  const r=el('div','row');r.append(el('span','mu',dt(i.data_doc)+(num(i.fornitore)?' \u00b7 n. '+num(i.fornitore):'')),el('span','amt',eur(i.importo)));c.append(r);
+  if(t){
+    const ok=i.stato==='manuale';
+    c.append(el('span','chip '+(ok?'c-ok':(i.score>=100?'c-ok':'c-w')),ok?'Confermata':(i.score>=100?'Nome e importo':'Solo importo')));
+    const a=el('div','act');
+    if(!ok){const y=el('button','','\u2713');y.onclick=e=>{e.stopPropagation();edit({op:'confirm',invoice_id:inv.invoice_id})};a.append(y)}
+    const x=el('button','g','Scollega');x.onclick=e=>{e.stopPropagation();edit({op:'unlink',invoice_id:inv.invoice_id})};a.append(x);c.append(a);
   }
+  c.onclick=()=>pick(inv);
   return c;
 }
-function invCard(i){
-  const c=el('div','card');const r=el('div','row');
-  const l=el('div');l.append(el('div','',clean(i.fornitore)||'(senza nome)'),el('div','mu',dt(i.data_doc)+' · '+(i.source==='da_registrare'?'Da registrare':'Registrata')));
-  r.append(l,el('div','amt',eur(i.importo)));c.append(r);return c;
+function pair(t){
+  const row=el('div','pair');
+  const l=el('div','card'+(sel?' drop':''));
+  l.append(el('div','name',t.controparte||'(senza nome)'));
+  const r=el('div','row');r.append(el('span','mu',dt(t.booking_date)),el('span','amt',eur(t.importo)));l.append(r);
+  if(t.causale)l.append(el('div','mu',t.causale.slice(0,50)));
+  const tot=t.fatture.reduce((s,i)=>s+Number(i.importo||0),0);
+  if(t.fatture.length&&Math.abs(tot-Math.abs(t.importo))>0.01)l.append(el('span','chip c-w','Differenza '+eur(Math.abs(t.importo)-tot)));
+  if(!t.fatture.length){const b=el('button','g',t.senza_fattura?'Togli "senza fattura"':'Senza fattura');b.style.marginTop='6px';
+    b.onclick=e=>{e.stopPropagation();edit({op:'noinvoice',transaction_id:t.id,on:!t.senza_fattura})};l.append(b)}
+  l.onclick=()=>{if(sel)edit({op:'assign',invoice_id:sel.invoice_id,transaction_id:t.id})};
+  const rt=el('div');
+  if(t.fatture.length)t.fatture.forEach(i=>rt.append(invCard(i,t)));
+  else rt.append(el('div','empty'+(t.senza_fattura?' nf':''),t.senza_fattura?'Confermato senza fattura':'Nessuna fattura'));
+  row.append(l,rt);return row;
 }
-async function decide(t,decision){
-  await call('?action=decide',{method:'POST',body:JSON.stringify({invoice_id:t.match.invoice_id,transaction_id:t.id,decision})});
-  await load();
-}
+$('#barx').onclick=()=>{sel=null;render()};
 $('#ref').onclick=async()=>{const b=$('#ref');b.disabled=true;b.textContent='...';
   try{await call('?action=sync');await load()}finally{b.disabled=false;b.textContent='Aggiorna'}};
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));render()});
 $('#go').onclick=async()=>{localStorage.setItem('sec',$('#sec').value.trim());try{await load()}catch(e){}};
 if(localStorage.getItem('sec'))load().catch(()=>{});else showLogin();
 </script>
