@@ -46,8 +46,13 @@ main{padding:8px 8px 120px}
 .seg button{flex:1;border-radius:0;background:#22252e;color:var(--tx)}.seg button.on{background:var(--ok);color:#111}
 h2{font-size:15px;margin:16px 4px 6px}
 .free{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);margin:10px 0}
+input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);margin:6px 0}
 #login{padding:40px 20px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:20;display:flex;align-items:flex-end}
+.modal .sheet{background:#14161c;border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:16px;width:100%;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.modal h3{margin:0 0 6px;font-size:16px}
+.arch{opacity:.9}
+.hd{display:flex;gap:6px}
 </style>
 </head>
 <body>
@@ -60,15 +65,24 @@ input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;bor
 </div>
 <div id="app" hidden>
 <header>
-  <div class="row"><div><h1>Fatture e N26</h1><div class="sub" id="sub"></div></div><button id="ref">Aggiorna</button></div>
+  <div class="row"><div><h1>Fatture e N26</h1><div class="sub" id="sub"></div></div><div class="hd"><button class="g" id="add">+ Fattura</button><button id="ref">Aggiorna</button></div></div>
 </header>
 <main id="main"></main>
 <div class="bar" id="bar" hidden></div>
+<div class="modal" id="modal" hidden><div class="sheet">
+  <h3>Aggiungi fattura</h3>
+  <input id="f_nome" placeholder="Fornitore" autocomplete="off">
+  <input id="f_num" placeholder="Numero (facoltativo)" autocomplete="off">
+  <input id="f_data" type="date">
+  <input id="f_imp" inputmode="decimal" placeholder="Importo totale, es. 123,50" autocomplete="off">
+  <p id="f_err" class="mu"></p>
+  <div class="row"><button class="g" id="f_no" style="flex:1">Annulla</button><button id="f_ok" style="flex:1">Salva</button></div>
+</div></div>
 </div>
 <script>
 const API='https://qbcnaeorbgisgxftiozm.supabase.co/functions/v1/fatture-api';
 const $=s=>document.querySelector(s);
-let data=null,sel=null,mode='move',undo=null,undoT=null;
+let data=null,sel=null,mode='move',undo=null,undoT=null,showArch=false;
 const eur=n=>Number(n).toLocaleString('it-IT',{style:'currency',currency:'EUR'});
 const dt=s=>s?new Date(s).toLocaleDateString('it-IT',{day:'2-digit',month:'short'}):'';
 const clean=s=>(s||'').replace(/^\s*Fattura\s+.*?\s+da\s+/i,'');
@@ -85,7 +99,7 @@ async function load(){
   data=await call();
   $('#login').hidden=true;$('#app').hidden=false;render();
 }
-async function edit(body){await call('?action=edit',{method:'POST',body:JSON.stringify(body)});sel=null;await load()}
+async function edit(body){const r=await call('?action=edit',{method:'POST',body:JSON.stringify(body)});sel=null;await load();return r}
 function pick(inv){if(sel&&sel.invoice_id===inv.invoice_id&&sel.from_tx===inv.from_tx)sel=null;else{sel=inv;mode=inv.from_tx?'move':'add'}render()}
 async function hide(inv){
   await edit({op:'hide',invoice_id:inv.invoice_id});
@@ -100,10 +114,10 @@ function renderBar(){
       const s=el('div','seg');
       [['move','Sposta'],['add','Aggiungi']].forEach(([k,l])=>{const b=el('button',mode===k?'on':'',l);b.onclick=()=>{mode=k;renderBar()};s.append(b)});
       r.append(s);
-    }else{const x=el('button','d','\u2715 Elimina');x.onclick=()=>hide(sel);r.append(x)}
+    }else{const x=el('button','d','\u2715 Archivia');x.onclick=()=>hide(sel);r.append(x)}
     const a=el('button','g','Annulla');a.onclick=()=>{sel=null;render()};r.append(a);bar.append(r);bar.hidden=false;
   }else if(undo){
-    bar.append(el('div','','Fattura eliminata dalla vista: '+clean(undo.fornitore)));
+    bar.append(el('div','','Fattura archiviata: '+clean(undo.fornitore)));
     const r=el('div','row');const b=el('button','','Annulla');b.onclick=async()=>{const u=undo;undo=null;await edit({op:'hide',invoice_id:u.invoice_id,on:false})};r.append(b);bar.append(r);bar.hidden=false;
   }else bar.hidden=true;
 }
@@ -121,7 +135,22 @@ function render(){
   P.forEach(t=>m.append(pair(t)));
   m.append(el('h2','','Fatture non abbinate \u00b7 '+eur(data.totale_non_abbinate)));
   const f=el('div','free');data.non_abbinate.forEach(i=>f.append(invCard(i,null)));m.append(f);
+  const A=data.archiviate||[];
+  const ah=el('h2','','Archivio ('+A.length+') '+(showArch?'\u25B2':'\u25BC'));ah.style.cursor='pointer';ah.onclick=()=>{showArch=!showArch;render()};m.append(ah);
+  if(showArch){
+    if(!A.length)m.append(el('div','mu','Nessuna fattura archiviata.'));
+    const af=el('div','free');A.forEach(i=>af.append(archCard(i)));m.append(af);
+  }
   renderBar();
+}
+function archCard(i){
+  const c=el('div','card arch');
+  c.append(el('div','name',clean(i.fornitore)||'(senza nome)'));
+  const r=el('div','row');r.append(el('span','mu',dt(i.data_doc)+(num(i.fornitore)?' \u00b7 n. '+num(i.fornitore):'')),el('span','amt',eur(i.importo)));c.append(r);
+  const a=el('div','act');
+  const y=el('button','g','Ripristina');y.onclick=()=>edit({op:'hide',invoice_id:i.id,on:false});
+  const x=el('button','d','Elimina');x.onclick=()=>{if(confirm('Eliminare definitivamente questa fattura dal sito?'))edit({op:'delete_forever',invoice_id:i.id})};
+  a.append(y,x);c.append(a);return c;
 }
 function invCard(i,t){
   const id=i.invoice_id||i.id;
@@ -129,7 +158,8 @@ function invCard(i,t){
   const inv={...i,invoice_id:id,from_tx:t?t.id:null};
   const c=el('div','card'+(g&&g.verde?' ok':'')+(sel&&sel.invoice_id===id&&sel.from_tx===inv.from_tx?' sel':''));
   c.append(el('div','name',clean(i.fornitore)||'(senza nome)'));
-  const r=el('div','row');r.append(el('span','mu',dt(i.data_doc)+(num(i.fornitore)?' \u00b7 n. '+num(i.fornitore):'')),el('span','amt',eur(i.importo)));c.append(r);
+  const r=el('div','row');r.append(el('span','mu',dt(i.data_doc)+(num(i.fornitore)?' \u00b7 n. '+num(i.fornitore):(i.numero&&i.source==='manuale'?' \u00b7 n. '+i.numero:''))),el('span','amt',eur(i.importo)));c.append(r);
+  if(i.source==='manuale')c.append(el('span','chip c-b','Manuale'));
   if(t){
     const ok=i.stato==='manuale';
     if(!(g&&g.verde))c.append(el('span','chip '+(ok?'c-ok':(i.score>=100?'c-ok':'c-w')),ok?'Confermata':(i.score>=100?'Nome e importo':'Solo importo')));
@@ -157,6 +187,15 @@ function pair(t){
   else if(!t.senza_fattura)rt.append(el('div','empty','Nessuna fattura'));
   row.append(l,rt);return row;
 }
+$('#add').onclick=()=>{['f_nome','f_num','f_imp'].forEach(i=>$('#'+i).value='');$('#f_data').value=new Date().toISOString().slice(0,10);$('#f_err').textContent='';$('#modal').hidden=false};
+$('#f_no').onclick=()=>{$('#modal').hidden=true};
+$('#f_ok').onclick=async()=>{
+  const body={op:'add_invoice',fornitore:$('#f_nome').value,numero:$('#f_num').value,data_doc:$('#f_data').value,importo:$('#f_imp').value};
+  $('#f_ok').disabled=true;
+  try{const r=await call('?action=edit',{method:'POST',body:JSON.stringify(body)});
+    if(r.error){$('#f_err').textContent=r.error;return}
+    $('#modal').hidden=true;await load()}finally{$('#f_ok').disabled=false}
+};
 $('#ref').onclick=async()=>{const b=$('#ref');b.disabled=true;b.textContent='...';
   try{await call('?action=sync');await load()}finally{b.disabled=false;b.textContent='Aggiorna'}};
 $('#go').onclick=async()=>{localStorage.setItem('sec',$('#sec').value.trim());try{await load()}catch(e){}};
