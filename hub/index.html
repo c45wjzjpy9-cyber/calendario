@@ -52,6 +52,11 @@ tfoot td{font-weight:700}
 .inv .d{color:var(--mu);font-size:11px;margin-top:2px}
 .inv select{width:100%;margin-top:6px;font:inherit;font-size:14px;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
 .pc.tap{cursor:pointer}
+.bl{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--line);font-size:12px}
+.bl span:first-child{min-width:0;overflow-wrap:anywhere}
+.bl span:last-child{white-space:nowrap}
+.bl.t{font-size:14px;font-weight:700;padding:7px 0}
+.bl small{display:block;color:var(--mu);font-size:10px}
 input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);margin:6px 0}
 #login{padding:40px 20px}
 </style>
@@ -173,11 +178,28 @@ function openIva(){
 }
 function openBil(){
   const b=$('#sbody');b.replaceChildren();
+  const B=D.bilancio||{costi:[],da_emettere:[]};
   b.append(el('h2','','Bilancino '+D.anno));
-  const t=el('table');const hd=el('tr');['Mese','Ricavi','Costi','Utile'].forEach(x=>hd.append(el('th','',x)));t.append(hd);
-  D.serie.forEach(p=>{const r=el('tr');r.append(el('td','',mshort(p.mese)),el('td','g',eur(p.ricavi)),el('td','r',eur(p.costi)),el('td',p.utile>=0?'g':'r',eur(p.utile)));t.append(r)});
-  const tf=el('tfoot');const r=el('tr');r.append(el('td','','Totale'),el('td','g',eur(D.ricavi.totale)),el('td','r',eur(D.costi.totale)),el('td',D.utile>=0?'g':'r',eur(D.utile)));tf.append(r);t.append(tf);
-  b.append(t);closeBtn(b);
+  const sec=t=>{const h=el('h2','',t);h.style.marginTop='14px';b.append(h)};
+  const line=(l,v,c,tot)=>{const r=el('div','bl'+(tot?' t':''));r.append(el('span','',l),el('span',c||'',eur2(v)));b.append(r)};
+  sec('Riepilogo dei ricavi');
+  D.ricavi.torta.forEach(x=>line(x.nome,x.valore,'g'));
+  line('Totale ricavi',D.ricavi.totale,'g',true);
+  sec('Riepilogo dei costi');
+  if(!B.costi.length)b.append(el('p','mu','Nessun costo'));
+  B.costi.forEach(x=>line(x.nome,x.valore,'r'));
+  line('Totale costi',D.costi.totale,'r',true);
+  sec('Utile');
+  line('Utile',D.utile,D.utile>=0?'g':'r',true);
+  sec('Fatture da emettere');
+  if(!B.da_emettere.length)b.append(el('p','mu','Nessuna fattura da emettere'));
+  B.da_emettere.forEach(x=>{
+    const r=el('div','bl');const a=el('span','',[x.cliente,x.descrizione].filter(Boolean).join(' \u00b7 ')||'(senza nome)');
+    if(x.data)a.append(el('small','',x.data));
+    r.append(a,el('span','g',eur2(x.importo)));b.append(r);
+  });
+  line('Totale da emettere',D.ricavi.da_fatturare_totale,'g',true);
+  closeBtn(b);
   $('#sheet').hidden=false;
 }
 function openRicavi(){
