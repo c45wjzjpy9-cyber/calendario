@@ -70,6 +70,7 @@ input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;bor
 const API='https://qbcnaeorbgisgxftiozm.supabase.co/functions/v1/home-api';
 const $=s=>document.querySelector(s);
 const eur=n=>Number(n).toLocaleString('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const eur2=n=>Number(n).toLocaleString('it-IT',{style:'currency',currency:'EUR'});
 const COL=['#c6f432','#6ea8ff','#ffb74d','#c792ea','#4dd0e1','#8b90a0'];
 const NS='http://www.w3.org/2000/svg';
 let anno=localStorage.getItem('hub_anno')||String(new Date().getFullYear());
@@ -141,7 +142,7 @@ function render(d){
   const f=el('a','chip',d.senza_fattura.n+' pagamenti fatti senza fattura \u00b7 '+eur(d.senza_fattura.totale)+' \u203a');f.href='../fatture/';a.append(f);
   const nav=el('div','nav');
   [['Calendario','../'],['Acquisti','../fatture/']].forEach(([t,h2])=>{const l=el('a','',t);l.href=h2;nav.append(l)});
-  const lv=el('a','off','Lavori');lv.href='#';lv.onclick=e=>e.preventDefault();nav.append(lv);
+  const iv=el('button','','IVA');iv.onclick=openIva;nav.append(iv);
   const bb=el('button','','Bilancino');bb.onclick=openBil;nav.append(bb);
   a.append(nav);
 }
@@ -151,6 +152,23 @@ function openMese(p){
   b.append(el('h2','',mlong(p.mese)));
   const row=(l,v,c)=>{const r=el('div','big');r.append(el('span','',l),el('span',c,eur(v)));b.append(r)};
   row('Ricavi',p.ricavi,'g');row('Costi',p.costi,'r');row('Utile',p.utile,p.utile>=0?'g':'r');
+  closeBtn(b);$('#sheet').hidden=false;
+}
+function openIva(){
+  const b=$('#sbody');b.replaceChildren();
+  const v=D.iva;
+  b.append(el('h2','','IVA '+D.anno));
+  if(!v||v.debito==null){b.append(el('p','mu','Dati IVA non disponibili'));closeBtn(b);$('#sheet').hidden=false;return}
+  const row=(l,x,c)=>{const r=el('div','big');r.append(el('span','',l),el('span',c,eur2(x)));b.append(r)};
+  row('IVA a debito (vendite)',v.debito,'r');
+  row('IVA a credito (acquisti)',v.credito,'g');
+  row(v.saldo>=0?'Da versare':'A credito',Math.abs(v.saldo),v.saldo>=0?'r':'g');
+  const t=el('table');t.style.marginTop='10px';
+  const hd=el('tr');['Trim.','Debito','Credito','Saldo'].forEach(x=>hd.append(el('th','',x)));t.append(hd);
+  v.trimestri.forEach(q=>{const r=el('tr');r.append(el('td','','T'+q.t),el('td','r',eur2(q.debito)),el('td','g',eur2(q.credito)),el('td',q.saldo>=0?'r':'g',eur2(q.saldo)));t.append(r)});
+  b.append(t);
+  if(v.fatture_senza_netto>0)b.append(el('p','mu',v.fatture_senza_netto+' fatture abbinate non hanno ancora il netto: la loro IVA non \u00e8 contata. Premi Aggiorna in Acquisti.'));
+  b.append(el('p','mu','Credito: solo fatture abbinate ai pagamenti, per data pagamento, senza limiti di detraibilit\u00e0. Stima, non liquidazione ufficiale.'));
   closeBtn(b);$('#sheet').hidden=false;
 }
 function openBil(){
