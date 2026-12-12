@@ -51,6 +51,7 @@ main{padding:8px 8px 120px}
 h2{font-size:15px;margin:16px 4px 6px}
 .free{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);margin:6px 0}
+.sheet select{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);margin:6px 0}
 #login{padding:40px 20px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:20;display:flex;align-items:flex-end}
 .modal .sheet{background:#14161c;border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:16px;width:100%;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
@@ -72,7 +73,7 @@ input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;bor
 </div>
 <div id="app" hidden>
 <header>
-  <div class="row"><div><h1>Fatture e N26</h1><div class="sub" id="sub"></div></div><div class="hd"><button class="g" id="add">+ Fattura</button><button id="ref">Aggiorna</button></div></div>
+  <div class="row"><div><h1>Fatture e N26</h1><div class="sub" id="sub"></div></div><div class="hd"><button class="g" id="addp">+ Acquisto</button><button class="g" id="add">+ Fattura</button><button id="ref">Aggiorna</button></div></div>
 </header>
 <main id="main"></main>
 <div class="bar" id="bar" hidden></div>
@@ -84,6 +85,15 @@ input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;bor
   <input id="f_imp" inputmode="decimal" placeholder="Importo totale, es. 123,50" autocomplete="off">
   <p id="f_err" class="mu"></p>
   <div class="row"><button class="g" id="f_no" style="flex:1">Annulla</button><button id="f_ok" style="flex:1">Salva</button></div>
+</div></div>
+<div class="modal" id="pmodal" hidden><div class="sheet">
+  <h3>Aggiungi acquisto da altro conto</h3>
+  <input id="p_nome" placeholder="Fornitore o negozio" autocomplete="off">
+  <input id="p_data" type="date">
+  <input id="p_imp" inputmode="decimal" placeholder="Importo pagato, es. 45,90" autocomplete="off">
+  <select id="p_cat"></select>
+  <p id="p_err" class="mu"></p>
+  <div class="row"><button class="g" id="p_no" style="flex:1">Annulla</button><button id="p_ok" style="flex:1">Salva</button></div>
 </div></div>
 </div>
 <script>
@@ -213,10 +223,14 @@ function pair(t){
   l.append(el('div','name',t.controparte||'(senza nome)'));
   const r=el('div','row');r.append(el('span','mu',dt(t.booking_date)),el('span','amt',eur(t.importo)));l.append(r);
   if(t.causale)l.append(el('div','mu',t.causale.slice(0,50)));
+  if(t.manuale)l.append(el('span','chip c-b','Manuale'));
+  if(t.automatica)l.append(el('span','chip c-b','Auto'));
   if(g&&Math.abs(g.diff)>=0.01)l.append(el('span','chip c-w','Differenza gruppo '+eur(g.diff)));
   if(!t.fatture.length){const b=el('button','g',t.senza_fattura?'Togli "senza fattura"':'Senza fattura');b.style.marginTop='6px';
     b.onclick=e=>{e.stopPropagation();edit({op:'noinvoice',transaction_id:t.id,on:!t.senza_fattura})};l.append(b)}
   l.append(clsUI(t));
+  if(t.manuale){const x=el('button','d','Elimina acquisto');x.style.marginTop='6px';x.style.width='100%';
+    x.onclick=e=>{e.stopPropagation();if(confirm('Eliminare questo acquisto manuale?'))edit({op:'delete_payment',transaction_id:t.id})};l.append(x)}
   l.onclick=()=>{if(sel)edit({op:'assign',invoice_id:sel.invoice_id,transaction_id:t.id,from_transaction_id:(sel.from_tx&&mode==='move')?sel.from_tx:null})};
   const rt=el('div');
   if(t.fatture.length)t.fatture.forEach(i=>rt.append(invCard(i,t)));
@@ -231,6 +245,22 @@ $('#f_ok').onclick=async()=>{
   try{const r=await call('?action=edit',{method:'POST',body:JSON.stringify(body)});
     if(r.error){$('#f_err').textContent=r.error;return}
     $('#modal').hidden=true;await load()}finally{$('#f_ok').disabled=false}
+};
+$('#addp').onclick=()=>{
+  ['p_nome','p_imp'].forEach(i=>$('#'+i).value='');
+  $('#p_data').value=new Date().toISOString().slice(0,10);$('#p_err').textContent='';
+  const s=$('#p_cat');s.replaceChildren();
+  const o0=document.createElement('option');o0.value='';o0.textContent='Categoria (facoltativa)';s.append(o0);
+  (data&&data.categorie||[]).forEach(c=>{const o=document.createElement('option');o.value=c.nome;o.textContent=catLabel(c);s.append(o)});
+  $('#pmodal').hidden=false;
+};
+$('#p_no').onclick=()=>{$('#pmodal').hidden=true};
+$('#p_ok').onclick=async()=>{
+  const body={op:'add_payment',controparte:$('#p_nome').value,data:$('#p_data').value,importo:$('#p_imp').value,categoria:$('#p_cat').value||null};
+  $('#p_ok').disabled=true;
+  try{const r=await call('?action=edit',{method:'POST',body:JSON.stringify(body)});
+    if(r.error){$('#p_err').textContent=r.error;return}
+    $('#pmodal').hidden=true;await load()}finally{$('#p_ok').disabled=false}
 };
 $('#ref').onclick=async()=>{const b=$('#ref');b.disabled=true;b.textContent='...';
   try{await call('?action=sync');await load()}finally{b.disabled=false;b.textContent='Aggiorna'}};
