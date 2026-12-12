@@ -20,6 +20,9 @@ button{font:inherit;border:0;border-radius:9px;padding:7px 10px;background:var(-
 button.g{background:#22252e;color:var(--tx);border:1px solid var(--line)}
 button.d{background:var(--bad);color:#fff}
 button:disabled{opacity:.5}
+.hold{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.hold .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.4)}
+.hold .lbl{position:relative}
 main{padding:8px 8px 120px}
 .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 8px}
 .kpi div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
@@ -88,6 +91,15 @@ const dt=s=>s?new Date(s).toLocaleDateString('it-IT',{day:'2-digit',month:'short
 const clean=s=>(s||'').replace(/^\s*Fattura\s+.*?\s+da\s+/i,'');
 const num=s=>{const m=(s||'').match(/^\s*Fattura\s+(.*?)\s+da\s+/i);return m?m[1]:''};
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function holdBtn(label,cls,ms,fn){
+  const b=el('button',cls+' hold'),f=el('span','fill'),t=el('span','lbl',label);
+  b.append(f,t);let tm=null;
+  const reset=()=>{clearTimeout(tm);tm=null;f.style.transition='width .15s';f.style.width='0'};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();f.style.transition='width '+ms+'ms linear';f.style.width='100%';tm=setTimeout(()=>{tm=null;reset();fn()},ms)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,reset));
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+  return b;
+}
 async function call(q='',opt={}){
   const r=await fetch(API+q,{...opt,headers:{'x-sync-secret':localStorage.getItem('sec')||'','content-type':'application/json'}});
   if(r.status===401){localStorage.removeItem('sec');showLogin('Codice non valido');throw new Error('401')}
@@ -114,7 +126,7 @@ function renderBar(){
       const s=el('div','seg');
       [['move','Sposta'],['add','Aggiungi']].forEach(([k,l])=>{const b=el('button',mode===k?'on':'',l);b.onclick=()=>{mode=k;renderBar()};s.append(b)});
       r.append(s);
-    }else{const x=el('button','d','\u2715 Archivia');x.onclick=()=>hide(sel);r.append(x)}
+    }else{r.append(holdBtn('Tieni premuto per archiviare','d',1000,()=>hide(sel)))}
     const a=el('button','g','Annulla');a.onclick=()=>{sel=null;render()};r.append(a);bar.append(r);bar.hidden=false;
   }else if(undo){
     bar.append(el('div','','Fattura archiviata: '+clean(undo.fornitore)));
