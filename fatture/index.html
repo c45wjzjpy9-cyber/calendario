@@ -74,7 +74,7 @@ input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;bor
 <div id="app" hidden>
 <header>
   <div class="row"><div><h1>Fatture e N26</h1><div class="sub" id="sub"></div></div><button id="ref">Aggiorna</button></div>
-  <div class="hd"><button class="g" id="addp">+ Acquisto</button><button class="g" id="add">+ Fattura</button></div>
+  <div class="hd"><button class="g" id="home">‹ Home</button><button class="g" id="addp">+ Acquisto</button><button class="g" id="add">+ Fattura</button></div>
 </header>
 <main id="main"></main>
 <div class="bar" id="bar" hidden></div>
@@ -248,6 +248,7 @@ function pair(t){
   else if(!t.senza_fattura)rt.append(el('div','empty','Nessuna fattura'));
   row.append(l,rt);return row;
 }
+$('#home').onclick=()=>{location.href='../hub/'};
 $('#add').onclick=()=>{['f_nome','f_num','f_imp','f_iva'].forEach(i=>$('#'+i).value='');$('#f_data').value=new Date().toISOString().slice(0,10);$('#f_err').textContent='';$('#modal').hidden=false};
 $('#f_no').onclick=()=>{$('#modal').hidden=true};
 $('#f_ok').onclick=async()=>{
