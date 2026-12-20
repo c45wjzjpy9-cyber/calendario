@@ -7,7 +7,7 @@
   "background_color": "#0e0f13",
   "theme_color": "#0e0f13",
   "icons": [
-    { "src": "IMG_0199.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "IMG_0198.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    { "src": "IMG_0210.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "IMG_0210.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }
